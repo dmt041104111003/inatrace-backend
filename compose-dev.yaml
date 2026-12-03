@@ -1,25 +1,24 @@
 # Infrastructure for local development. The backend itself runs from your IDE or with
 # `mvn spring-boot:run`; see docs/getting-started.md.
 #
-#   docker compose -f compose-dev.yaml up -d       # start MySQL and Mailpit
+#   docker compose -f compose-dev.yaml up -d       # start PostgreSQL and Mailpit
 #   docker compose -f compose-dev.yaml down        # stop, keeping the data
 #   docker compose -f compose-dev.yaml down -v     # stop and erase the data
 name: inatrace-dev
 
 services:
-  mysql:
-    image: mysql:8.4.11
+  postgres:
+    image: postgres:18
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: inatrace
-      MYSQL_USER: inatrace
-      MYSQL_PASSWORD: inatrace
+      POSTGRES_DB: inatrace
+      POSTGRES_USER: inatrace
+      POSTGRES_PASSWORD: inatrace
     ports:
-      - "127.0.0.1:3306:3306"
+      - "127.0.0.1:5432:5432"
     volumes:
-      - mysql:/var/lib/mysql
+      - postgres:/var/lib/postgresql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uinatrace", "-pinatrace"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "inatrace", "-d", "inatrace"]
       interval: 5s
       retries: 30
 
@@ -36,4 +35,4 @@ services:
       - "127.0.0.1:8025:8025"
 
 volumes:
-  mysql:
+  postgres:

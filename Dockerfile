@@ -35,6 +35,7 @@ COPY --from=build /extracted/application/ ./
 # (based on src/main/resources/application.properties.template, with
 # INATrace.fileStorage.root = /data/storage) or use environment variables; Spring Boot
 # reads ./config/ automatically.
+ENV SPRING_CONFIG_ADDITIONAL_LOCATION=classpath:/application.properties.template[.properties]
 USER inatrace
 EXPOSE 8080
 ENTRYPOINT ["java", "-Duser.timezone=UTC", "org.springframework.boot.loader.launch.JarLauncher"]

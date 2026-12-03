@@ -5,7 +5,7 @@ Running the INATrace backend on a development machine. Configuration is covered 
 ## Requirements
 * Java `25`
 * Maven `3.8.5`
-* Docker with Compose, for MySQL `8.4.11` (or your own MySQL `8.4.11`)
+* Docker with Compose, or a dedicated PostgreSQL 18 database with UTF-8 encoding
 
 ## Optional
 * Mailpit, to catch the e-mails the backend sends (the compose file below starts it)
@@ -24,15 +24,18 @@ Running the INATrace backend on a development machine. Configuration is covered 
 
 ### Create database
 
-`compose-dev.yaml` in the project root starts the development infrastructure, MySQL and
+`compose-dev.yaml` in the project root starts the development infrastructure, PostgreSQL and
 [Mailpit](#email-testing):
 
 ```
 docker compose -f compose-dev.yaml up -d
 ```
 
-MySQL listens on `localhost:3306`, with database, user and password `inatrace`. Tables
-will be created and prefilled with starter data on application startup. The data is kept
+PostgreSQL listens on `localhost:5432`, with database, user and password `inatrace` for local development only. Set `POSTGRES_USER=inatrace`, `POSTGRES_PASSWORD=inatrace` and `POSTGRES_SSLMODE=disable` **only for this local Compose database**. For a new, disposable local database set `INATRACE_DDL_MODE=update` explicitly. Tables
+are created by Hibernate on application startup. Flyway is disabled in the supplied
+template; countries, facility types, measurement units and other reference data must
+be provisioned separately from a prepared PostgreSQL database before using the app.
+Hibernate does not replace seed data or upgrade migrations. The data is kept
 in a Docker volume between restarts:
 
 ```

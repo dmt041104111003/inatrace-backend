@@ -13,8 +13,8 @@ from the release tag; to set it yourself, add `-Drevision=<version>`.
 
 ## Database
 
-MySQL 8.4 is the default. New installations can use PostgreSQL instead by
-setting:
+PostgreSQL 18 is the local development default in `compose-dev.yaml` and the
+application template. The PostgreSQL settings are:
 
 ```properties
 INATrace.database.vendor = postgresql
@@ -45,6 +45,19 @@ INATRACE_TEST_DB=postgresql mvn -q -DargLine=-Dapi.version=1.43 clean verify
 ```
 
 ## Docker image
+
+### Environment on Render or another Docker host
+
+The Docker image sets `SPRING_CONFIG_ADDITIONAL_LOCATION=classpath:/application.properties.template[.properties]`
+to load the packaged template. Supply `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`,
+`POSTGRES_USER`, `POSTGRES_PASSWORD`, and `INATRACE_JWT_SIGNING_KEY` in the service environment.
+The template reads `PORT` and defaults to TLS with certificate and hostname verification;
+configure the PostgreSQL driver's trusted root certificate for your provider if required.
+Set `INATRACE_FILE_STORAGE_ROOT=/data/storage` and mount persistent storage if uploads must
+survive redeploys. Locally, the template also imports an optional `.env` from the working
+directory. Do not commit credentials. `POSTGRES_SYNC` and `PGBOSS_*` are not used.
+Hibernate defaults to schema validation and Flyway is off: provision the schema and
+reference data separately before launching against a new hosted database.
 
 Official images are published to `ghcr.io/agstack/inatrace-backend` by CI. See
 [RELEASE.md](../RELEASE.md) for the tags and the release process.

@@ -9,7 +9,8 @@ spring.main.banner-mode = off
 
 # Server settings
 server.forward-headers-strategy = framework
-server.port = 8080
+spring.config.import = optional:file:./.env[.properties]
+server.port = ${PORT:8080}
 
 management.health.mail.enabled =  false
 
@@ -24,20 +25,20 @@ springdoc.default-produces-media-type = application/json
 springdoc.api-docs.version = OPENAPI_3_0
 
 # DataSource settings
-# New installations choose the engine: mysql (default) or postgresql.
-INATrace.database.vendor = mysql
-INATrace.database.name =
-INATrace.database.hostname = localhost
-INATrace.database.port = 3306
-INATrace.database.url = jdbc:mysql://${INATrace.database.hostname}:${INATrace.database.port}/${INATrace.database.name}?autoReconnect=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
-INATrace.database.dialect = com.abelium.inatrace.configuration.CustomMySQLDialect
-INATrace.database.auto-quote-keyword = false
+# New local installations use PostgreSQL; existing deployments keep their explicit configuration.
+INATrace.database.vendor = postgresql
+INATrace.database.name = ${POSTGRES_DB:inatrace}
+INATrace.database.hostname = ${POSTGRES_HOST:localhost}
+INATrace.database.port = ${POSTGRES_PORT:5432}
+INATrace.database.url = jdbc:postgresql://${INATrace.database.hostname}:${INATrace.database.port}/${INATrace.database.name}?sslmode=${POSTGRES_SSLMODE:verify-full}
+INATrace.database.dialect = com.abelium.inatrace.configuration.CustomPostgreSQLDialect
+INATrace.database.auto-quote-keyword = true
 
 spring.datasource.url = ${INATrace.database.url}
-spring.datasource.username =
-spring.datasource.password =
+spring.datasource.username = ${POSTGRES_USER:}
+spring.datasource.password = ${POSTGRES_PASSWORD:}
 # spring.jpa.show-sql = true
-spring.jpa.hibernate.ddl-auto = update
+spring.jpa.hibernate.ddl-auto = ${INATRACE_DDL_MODE:validate}
 spring.jpa.autocommit = true
 
 # disable jmx to prevent exceptions by hikari connection pool on localhost
@@ -60,9 +61,11 @@ spring.jpa.properties.hibernate.auto_quote_keyword = ${INATrace.database.auto-qu
 spring.jpa.properties.hibernate.max_fetch_depth = 2
 
 # Create/update envers auditing tables
-spring.jpa.properties.hibernate.hbm2ddl.auto = update
+spring.jpa.properties.hibernate.hbm2ddl.auto = ${spring.jpa.hibernate.ddl-auto}
 
-# FlyWay (FlywayProperties)
+# Disabled for normal startup. Provision required reference data before using a fresh database.
+# Legacy migration settings remain available for explicit maintenance runs.
+spring.flyway.enabled = false
 spring.flyway.baseline-on-migrate = true
 spring.flyway.out-of-order = true
 spring.flyway.validate-on-migrate = false
@@ -120,7 +123,7 @@ INATrace.auth.refreshTokenCookieName = inatrace-refreshToken
 INATrace.auth.refreshTokenExpirationSec = 300
 # Random secret of at least 32 bytes, unique per installation (e.g. `openssl rand -base64 48`).
 # The backend refuses to start without it.
-INATrace.auth.jwtSigningKey = 
+INATrace.auth.jwtSigningKey = ${INATRACE_JWT_SIGNING_KEY:}
 # BCrypt work factor. Keep this at 10 or higher outside of test profiles.
 INATrace.auth.bcryptStrength = 10
 
@@ -128,7 +131,7 @@ INATrace.auth.bcryptStrength = 10
 INATrace.documents.root = documents/
 
 # file storage location (local path)
-INATrace.fileStorage.root = inatrace_file_storage_path
+INATrace.fileStorage.root = ${INATRACE_FILE_STORAGE_ROOT:inatrace_file_storage_path}
 
 # url (prefix) for email confirmation after registration
 INATrace.emailConfirmation.url = http://localhost:4200/confirm-email/
