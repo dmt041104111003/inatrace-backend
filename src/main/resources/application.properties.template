@@ -30,7 +30,7 @@ INATrace.database.vendor = postgresql
 INATrace.database.name = ${POSTGRES_DB:inatrace}
 INATrace.database.hostname = ${POSTGRES_HOST:localhost}
 INATrace.database.port = ${POSTGRES_PORT:5432}
-INATrace.database.url = jdbc:postgresql://${INATrace.database.hostname}:${INATrace.database.port}/${INATrace.database.name}?sslmode=${POSTGRES_SSLMODE:verify-full}
+INATrace.database.url = jdbc:postgresql://${INATrace.database.hostname}:${INATrace.database.port}/${INATrace.database.name}?sslmode=${POSTGRES_SSLMODE:verify-full}&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
 INATrace.database.dialect = com.abelium.inatrace.configuration.CustomPostgreSQLDialect
 INATrace.database.auto-quote-keyword = true
 

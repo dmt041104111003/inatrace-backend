@@ -52,7 +52,7 @@ The Docker image sets `SPRING_CONFIG_ADDITIONAL_LOCATION=classpath:/application.
 to load the packaged template. Supply `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`,
 `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `INATRACE_JWT_SIGNING_KEY` in the service environment.
 The template reads `PORT` and defaults to TLS with certificate and hostname verification;
-configure the PostgreSQL driver's trusted root certificate for your provider if required.
+the JDBC driver uses the JVM trust store. Add your provider's CA to that trust store if required.
 Set `INATRACE_FILE_STORAGE_ROOT=/data/storage` and mount persistent storage if uploads must
 survive redeploys. Locally, the template also imports an optional `.env` from the working
 directory. Do not commit credentials. `POSTGRES_SYNC` and `PGBOSS_*` are not used.
